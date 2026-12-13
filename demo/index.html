@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>探索雷達 · Skills 互動預覽</title>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --ink: #000000;
+    --mute: #8e8e93;
+    --line: rgba(60, 60, 67, .18);
+    --fill: rgba(118, 118, 128, .12);
+    --blue: #007aff;
+    --green: #34c759;
+    --orange: #ff9500;
+    --chat: #ffffff;
+    --them: #e9e9eb;
+    --them-ink: #000000;
+    --bubble: #007aff;
+    --bubble-ink: #ffffff;
+    --glass: rgba(255, 255, 255, .93);
+    --glass-edge: rgba(60, 60, 67, .16);
+    --shadow: 0 12px 32px rgba(0, 0, 0, .12), 0 2px 8px rgba(0, 0, 0, .06);
+    --ease: cubic-bezier(.2, .8, .25, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --ink: #ffffff;
+      --mute: #8e8e93;
+      --line: rgba(84, 84, 88, .6);
+      --fill: rgba(118, 118, 128, .24);
+      --blue: #0a84ff;
+      --green: #30d158;
+      --orange: #ff9f0a;
+      --chat: #000000;
+      --them: #26252a;
+      --them-ink: #ffffff;
+      --bubble: #0a84ff;
+      --bubble-ink: #ffffff;
+      --glass: rgba(30, 30, 34, .93);
+      --glass-edge: rgba(255, 255, 255, .16);
+      --shadow: 0 16px 38px rgba(0, 0, 0, .58), 0 2px 8px rgba(0, 0, 0, .3);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body {
+    height: 100%;
+    background: var(--chat);
+    color: var(--ink);
+    font: 16px/1.42 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "PingFang TC", "Noto Sans TC", sans-serif;
+    overflow: hidden;
+    touch-action: pan-x pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  button, textarea { font: inherit; color: inherit; background: none; border: 0; }
+  button { cursor: pointer; touch-action: manipulation; }
+  textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; flex: none; }
+
+  .app {
+    height: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: var(--chat);
+  }
+
+  /* Native top bar + per-chat switcher */
+  .topbar {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 9px;
+    border-bottom: .5px solid var(--line);
+    background: color-mix(in srgb, var(--chat) 88%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+  .topRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .titleGroup { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .titleGroup h1 { font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 14%, transparent);
+    padding: 2px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .resetBtn {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--blue);
+    padding: 5px 10px;
+    border-radius: 14px;
+    min-height: 32px;
+  }
+  .resetBtn:active { background: var(--fill); }
+
+  /* Per-chat segmented switcher */
+  .chatTabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--fill);
+    border-radius: 10px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .chatTabs button {
+    min-height: 29px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mute);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color .15s, color .15s, box-shadow .15s;
+  }
+  .chatTabs button[aria-selected=true] {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+  }
+
+  /* Floating status capsule */
+  .statusWrap {
+    position: absolute;
+    z-index: 30;
+    left: 12px;
+    right: 12px;
+    top: calc(96px + env(safe-area-inset-top));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .statusRow {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 6px 13px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    backdrop-filter: blur(20px) saturate(1.7);
+    border: .5px solid var(--glass-edge);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .14);
+    text-align: center;
+    transition: opacity .16s, transform .16s;
+  }
+  .statusRow[hidden] { display: none !important; }
+  .statusRow.live { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 35%, var(--glass-edge)); }
+  .statusRow.warn { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 45%, var(--glass-edge)); }
+  .undoBtn {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--blue);
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--blue) 14%, transparent);
+  }
+  .undoBtn:active { filter: brightness(.9); }
+
+  /* Chat thread */
+  .thread {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stamp { align-self: center; font-size: 12px; color: var(--mute); padding: 2px 8px; }
+  .it { display: flex; flex-direction: column; max-width: 88%; gap: 4px; }
+  .it.them { align-self: flex-start; }
+  .it.me { align-self: flex-end; align-items: flex-end; }
+  .bub {
+    padding: 10px 14px;
+    border-radius: 20px;
+    font-size: 14.5px;
+    line-height: 1.44;
+    word-break: break-word;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .it.them .bub { background: var(--them); color: var(--them-ink); border-bottom-left-radius: 6px; }
+  .it.me .bub { background: var(--bubble); color: var(--bubble-ink); border-bottom-right-radius: 6px; }
+  .bub .meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font: 600 12px ui-monospace, "SF Mono", Menlo, monospace;
+    padding: 2px 8px;
+    border-radius: 9px;
+    margin-bottom: 5px;
+    background: rgba(255, 255, 255, .2);
+  }
+  .bub ul { padding-left: 18px; margin-top: 5px; display: grid; gap: 4px; }
+  .bub small { display: block; margin-top: 6px; font-size: 12px; color: var(--mute); }
+  .it.me .bub small { color: rgba(255, 255, 255, .82); }
+
+  /* Composer dock */
+  .dock {
+    position: relative;
+    z-index: 10;
+    padding: 6px 10px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--chat) 84%, transparent) 16px, var(--chat) 32px);
+  }
+  .card {
+    position: relative;
+    background: var(--card);
+    border: .5px solid var(--line);
+    border-radius: 22px;
+    padding: 4px 6px 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+  }
+
+  #chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 4px 2px;
+    flex-wrap: wrap;
+  }
+  .skillChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 8px 4px 10px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--blue) 12%, transparent);
+    color: var(--blue);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .skillChip svg { width: 15px; height: 15px; }
+  .skillChip .x {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--blue) 16%, transparent);
+  }
+  .skillChip .x svg { width: 12px; height: 12px; stroke-width: 2.2; }
+
+  .messageBox { position: relative; }
+  #msg {
+    display: block;
+    width: 100%;
+    font-size: 16px;
+    line-height: 1.38;
+    outline: none;
+    resize: none;
+    padding: 8px 46px 6px 8px;
+    max-height: 120px;
+    color: var(--ink);
+  }
+  #msg::placeholder { color: var(--mute); }
+
+  /* Icon-only Skills trigger */
+  #skillPull {
+    touch-action: none;
+    position: absolute;
+    right: 0;
+    top: -1px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+  }
+  #skillPull span {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--fill);
+    color: var(--ink);
+    transition: background-color .15s, color .15s, transform .12s;
+  }
+  #skillPull svg { width: 17px; height: 17px; }
+  #skillPull[aria-expanded=true] span,
+  #skillPull.chosen span {
+    color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 14%, transparent);
+  }
+  #skillPull:active span { transform: scale(.93); }
+
+  /* Frosted-glass Apple HIG Skills Popover */
+  #skillMenu {
+    position: absolute;
+    z-index: 20;
+    right: 0;
+    bottom: calc(100% + 10px);
+    max-width: calc(100vw - 24px);
+    transform-origin: bottom right;
+    animation: popIn .18s var(--ease) both;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(8px) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #skillMenu, #skillFan button, .hideMorph { animation: none !important; transition: none !important; }
+  }
+
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(28px) saturate(1.9);
+    backdrop-filter: blur(28px) saturate(1.9);
+    border: .5px solid var(--glass-edge);
+    box-shadow: var(--shadow);
+  }
+
+  .skillGrid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 3), minmax(74px, 84px));
+    gap: 3px;
+    border-radius: 22px;
+    padding: 6px;
+  }
+  .skillGrid.compact4 {
+    width: min(calc(100vw - 24px), 344px);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .skillGrid button {
+    border-radius: 16px;
+    min-height: 70px;
+    padding: 8px 4px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.15;
+    white-space: nowrap;
+    transition: background-color .14s, color .14s, transform .14s, opacity .14s, border-color .14s;
+  }
+  .skillGrid button svg { width: 23px; height: 23px; color: var(--blue); }
+  .skillGrid button.pinTile { touch-action: none; }
+  .skillGrid button.addTile,
+  .skillGrid button.addTile svg { color: var(--mute); }
+  .skillGrid button:is(:active, :focus-visible, [aria-pressed=true]) {
+    background: color-mix(in srgb, var(--blue) 14%, transparent);
+    color: var(--blue);
+  }
+  .skillGrid button.addTile:is(:active, :focus-visible) {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .skillGrid button.holding {
+    background: color-mix(in srgb, var(--blue) 16%, transparent);
+    color: var(--blue);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--blue) 45%, transparent);
+    transform: scale(.97);
+  }
+  .skillGrid button.dragging-src {
+    opacity: .24;
+    transform: scale(.94);
+    border: 1.5px dashed var(--line);
+  }
+
+  /* Mode B: Add Skill morphs in place into eye-slash 隱藏 */
+  .skillGrid button.hideMorph {
+    color: var(--orange);
+    background: color-mix(in srgb, var(--orange) 12%, transparent);
+    border: 1.5px dashed color-mix(in srgb, var(--orange) 54%, transparent);
+    animation: slotPop .15s var(--ease) both;
+  }
+  .skillGrid button.hideMorph svg { color: var(--orange); }
+  .skillGrid button.hideMorph.armed {
+    background: var(--orange);
+    color: #fff;
+    border-color: var(--orange);
+    border-style: solid;
+    transform: scale(1.05);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--orange) 42%, transparent);
+  }
+  .skillGrid button.hideMorph.armed svg { color: #fff; }
+  @keyframes slotPop {
+    from { transform: scale(.92); opacity: .75; }
+    to { transform: none; opacity: 1; }
+  }
+
+  /* Floating lifted ghost tile */
+  .dragGhost {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    width: 78px;
+    height: 70px;
+    border-radius: 18px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
+    border: 1px solid color-mix(in srgb, var(--blue) 45%, var(--glass-edge));
+    box-shadow: 0 14px 32px rgba(0, 0, 0, .24);
+    transform: translate(-50%, -115%) scale(1.04);
+    transition: transform .12s var(--ease), opacity .12s, border-color .12s;
+  }
+  .dragGhost svg { width: 23px; height: 23px; color: var(--blue); }
+  .dragGhost.overHide {
+    transform: translate(-50%, -118%) scale(.84);
+    opacity: .92;
+    border-color: var(--orange);
+  }
+  .dragGhost.overHide svg { color: var(--orange); }
+
+  /* Radar Pop-up Fan:
+     - Compact center 自動判斷 callout (smaller, clearer)
+     - Wider spacing & higher clearance above Radar tile so side modes have tighter, deliberate hit zones */
+  #skillFan {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    height: 108px;
+    pointer-events: none;
+  }
+  #skillFan button {
+    pointer-events: auto;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: background-color .14s, color .14s, transform .14s, opacity .14s, border-color .14s, box-shadow .14s;
+    animation: fanOut .16s var(--ease) both;
+  }
+  /* Side override options: higher clearance (bottom: 16px) and wider separation for lower false-trigger rate */
+  #skillFan button.sideLeft,
+  #skillFan button.sideRight {
+    bottom: 16px;
+    width: 84px;
+    min-height: 40px;
+    padding: 0 8px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #skillFan button.sideLeft { left: 0; --dx: 34px; }
+  #skillFan button.sideRight { right: 0; --dx: -34px; }
+
+  /* Compact center default 自動判斷 badge */
+  #skillFan button.autoDefault {
+    left: 50%;
+    bottom: 68px;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+    gap: 5px;
+    transform: translateX(-50%);
+    --dx: 0px;
+  }
+  #skillFan button.autoDefault::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    margin-top: -4px;
+    transform: rotate(45deg);
+    border-radius: 1.5px;
+    background: var(--blue);
+    opacity: 0;
+    transition: opacity .14s;
+    pointer-events: none;
+  }
+  #skillFan button.autoDefault.hot::after { opacity: 1; }
+  #skillFan button .autoDot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .9;
+    flex: none;
+  }
+  #skillFan button.hot,
+  #skillFan button:active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--blue) 36%, transparent);
+  }
+  #skillFan button.sideLeft.hot,
+  #skillFan button.sideRight.hot { transform: scale(1.05); }
+  #skillFan button.autoDefault.hot { transform: translateX(-50%) scale(1.03); }
+  #skillFan button.recede { opacity: .56; }
+  #skillFan button.autoDefault.recede { transform: translateX(-50%) scale(.93); }
+  #skillFan button.sideLeft.recede,
+  #skillFan button.sideRight.recede { transform: scale(.96); }
+  @keyframes fanOut {
+    from { opacity: 0; translate: var(--dx, 0) 24px; }
+  }
+
+  /* Progressive disclosure sheets (per-chat Add Skill -> Placement choice) */
+  .sheetCard {
+    width: min(calc(100vw - 24px), 300px);
+    border-radius: 22px;
+    overflow: hidden;
+  }
+  .sheetHead {
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    border-bottom: .5px solid var(--line);
+    text-align: left;
+  }
+  .sheetHead svg { width: 18px; height: 18px; color: var(--blue); }
+  .sheetHead .chatTag {
+    margin-left: auto;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--mute);
+    background: var(--fill);
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+  .sheetHead:active { background: var(--fill); }
+  .secLabel {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--mute);
+    padding: 10px 14px 4px;
+  }
+  .listRow {
+    position: relative;
+    width: 100%;
+    min-height: 52px;
+    padding: 9px 12px 9px 14px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+  }
+  .listRow + .listRow::before {
+    content: "";
+    position: absolute;
+    left: 48px;
+    right: 0;
+    top: 0;
+    height: .5px;
+    background: var(--line);
+  }
+  .listRow:active { background: var(--fill); }
+  .rowIcon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--blue) 12%, transparent);
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .rowIcon.mute { background: var(--fill); color: var(--mute); }
+  .rowIcon svg { width: 17px; height: 17px; }
+  .rowText { flex: 1; min-width: 0; }
+  .rowText b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+  .rowText small {
+    display: block;
+    font-size: 12px;
+    color: var(--mute);
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .statePill {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mute);
+    background: var(--fill);
+    padding: 2px 7px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .statePill.pinned { color: var(--blue); background: color-mix(in srgb, var(--blue) 13%, transparent); }
+  .chev { width: 15px; height: 15px; color: var(--mute); opacity: .7; }
+
+  .skillInfo {
+    padding: 10px 14px;
+    border-bottom: .5px solid var(--line);
+    display: grid;
+    gap: 4px;
+  }
+  .skillInfo code { font: 600 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--blue); }
+  .skillInfo p { font-size: 12.5px; color: var(--mute); line-height: 1.38; }
+
+  .choiceRow {
+    position: relative;
+    width: 100%;
+    min-height: 58px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+  }
+  .choiceRow + .choiceRow::before {
+    content: "";
+    position: absolute;
+    left: 52px;
+    right: 0;
+    top: 0;
+    height: .5px;
+    background: var(--line);
+  }
+  .choiceRow:active { background: var(--fill); }
+  .choiceRow .rowText small { white-space: normal; }
+  .choiceRow .check { width: 20px; height: 20px; color: var(--blue); opacity: 0; transition: opacity .14s; }
+  .choiceRow[aria-checked=true] .check { opacity: 1; }
+  .choiceRow[aria-checked=true] .rowText b { color: var(--blue); }
+
+  /* Composer action row */
+  .crow { display: flex; align-items: center; gap: 6px; padding-top: 2px; }
+  .ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .ic svg { width: 19px; height: 19px; stroke-width: 2; }
+  #mic { margin-left: auto; }
+  #sendb { background: var(--blue); color: #fff; }
+  #sendb:disabled { opacity: .35; cursor: default; }
+
+  .footNote {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--mute);
+    padding: 6px 8px 0;
+  }
+
+  @media (max-width: 340px) {
+    .skillGrid button { font-size: 11.8px; min-height: 66px; }
+    #skillFan button.sideLeft, #skillFan button.sideRight { width: 80px; font-size: 12.5px; }
+    #skillFan button.autoDefault { font-size: 11.5px; padding: 0 9px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topRow">
+      <div class="titleGroup">
+        <h1>探索雷達</h1>
+        <span class="badge">Skills 互動預覽</span>
+      </div>
+      <button type="button" class="resetBtn" id="resetBtn">重設</button>
+    </div>
+    <div class="chatTabs" role="tablist" aria-label="模擬不同對話框嘅獨立 Skills 面板">
+      <button type="button" role="tab" data-chat="study" aria-selected="true">概念學習</button>
+      <button type="button" role="tab" data-chat="tech" aria-selected="false">技術比較</button>
+      <button type="button" role="tab" data-chat="general" aria-selected="false">日常對話</button>
+    </div>
+  </header>
+
+  <div class="statusWrap">
+    <div class="statusRow" id="status" aria-live="polite" hidden>
+      <span id="statusText"></span>
+      <button type="button" class="undoBtn" id="undoBtn" hidden>復原</button>
+    </div>
+  </div>
+
+  <main class="thread" id="thread" aria-label="模擬對話預覽"></main>
+
+  <section class="dock" aria-label="模擬輸入區">
+    <div class="card">
+      <div id="skillMenu" role="group" aria-label="Skills">
+        <div class="skillGrid glass" id="skillGrid"></div>
+
+        <!-- Radar Pop-up: compact default 自動判斷 + tighter, higher-clearance side options -->
+        <div id="skillFan" role="group" aria-label="探索雷達模式" hidden>
+          <button type="button" class="glass sideLeft" data-mode="技術探索">技術探索</button>
+          <button type="button" class="glass autoDefault" data-mode="自動判斷"><span class="autoDot" aria-hidden="true"></span>自動判斷</button>
+          <button type="button" class="glass sideRight" data-mode="寓言故事">寓言故事</button>
+        </div>
+
+        <div class="sheetCard glass" id="libraryView" hidden>
+          <button type="button" class="sheetHead" id="libBack">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            Add Skill
+            <span class="chatTag" id="libChatTag"></span>
+          </button>
+          <div id="libraryList"></div>
+        </div>
+
+        <div class="sheetCard glass" id="placeView" hidden>
+          <button type="button" class="sheetHead" id="placeBack">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            <span id="placeTitle"></span>
+            <span class="chatTag" id="placeChatTag"></span>
+          </button>
+          <div class="skillInfo" id="placeInfo"></div>
+          <div role="radiogroup" aria-label="此對話嘅擺放位置">
+            <button type="button" class="choiceRow" id="optPanel" role="radio" aria-checked="false">
+              <span class="rowIcon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="7.5" height="7.5" rx="2"/>
+                  <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/>
+                  <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/>
+                  <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>
+                </svg>
+              </span>
+              <span class="rowText">
+                <b>顯示喺呢個對話面板</b>
+                <small>只影響呢個對話，輕觸明確叫用</small>
+              </span>
+              <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+            <button type="button" class="choiceRow" id="optLocal" role="radio" aria-checked="false">
+              <span class="rowIcon mute">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="12" rx="2.5"/>
+                  <path d="M8 20h8M12 16v4"/>
+                </svg>
+              </span>
+              <span class="rowText">
+                <b>呢個對話隱藏（留喺電腦）</b>
+                <small>唔佔呢個對話面板，其他對話不受影響</small>
+              </span>
+              <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="chips" hidden></div>
+      <div class="messageBox">
+        <textarea id="msg" rows="1" placeholder="Message or command"></textarea>
+        <button type="button" id="skillPull" aria-label="Skills" aria-expanded="true" aria-controls="skillMenu" title="Skills">
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="2"/>
+              <rect x="3" y="14" width="7" height="7" rx="2"/>
+              <rect x="14" y="14" width="7" height="7" rx="2"/>
+              <path d="M14 6.5h7M17.5 3v7"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="crow">
+        <button type="button" class="ic" id="att" aria-label="附加檔案（預覽停用）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" class="ic" id="mic" aria-label="語音輸入（預覽停用）">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+          </svg>
+        </button>
+        <button type="button" class="ic" id="sendb" aria-label="模擬發送" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="footNote" id="footNote"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const ICONS = {
+    radar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M17 12a5 5 0 1 1-5-5m0 5 7-7"/><circle cx="12" cy="12" r="1"/></svg>',
+    add: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+    hide: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 8.8 3.2 10 6a11.3 11.3 0 0 1-3.1 4.2"/><path d="M6.6 6.6A11.3 11.3 0 0 0 2 12c1.2 2.8 5 6 10 6 1.7 0 3.3-.4 4.7-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+    map: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4M5 16v-4h14v4"/></svg>',
+    debug: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="15" rx="6"/><path d="M9 6 7 3m8 3 2-3M3 8l3 2m12 0 3-2M3 14h3m12 0h3M3 20l4-3m10 0 4 3M6 12h12m-6 0v9"/></svg>',
+    chev: '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+
+  const CATALOG = [
+    {
+      id: "technique-research",
+      name: "探索雷達",
+      icon: "radar",
+      isRadar: true,
+      shortDesc: "按住預設自動 · 準確滑去左右切換",
+      detail: "只於明確叫用時啟動。輕觸或按住放手即選「自動判斷」；手指明確滑入兩側氣泡框內先會切換「技術探索」或「寓言故事」。",
+      prefix: "$technique-research 探索雷達（自動判斷）"
+    },
+    {
+      id: "example-review",
+      name: "範例：審查",
+      icon: "debug",
+      shortDesc: "示範自訂技能 · 可釘選或拖走隱藏",
+      detail: "呢個係預覽用嘅範例技能，方便你測試 Add Skill、每個對話獨立釘選，同埋拖去右下「隱藏」再復原嘅手感。",
+      prefix: "$example-review"
+    },
+    {
+      id: "example-map",
+      name: "範例：梳理",
+      icon: "map",
+      shortDesc: "示範自訂技能 · 留喺電腦備用",
+      detail: "呢個係預覽用嘅範例技能。裝入自己嘅 Agent Inbox 後，可以喺 CATALOG 換成你自己嘅本地 skills。",
+      prefix: "$example-map"
+    }
+  ];
+
+  const byId = id => CATALOG.find(s => s.id === id);
+
+  const INITIAL_CHATS = () => ({
+    study: {
+      name: "概念學習",
+      pinned: ["technique-research"],
+      selected: null,
+      draft: "",
+      intro: `歡迎試玩 <b>探索雷達</b> 嘅 Agent Inbox 使用介面：
+        <ul>
+          <li><b>長按「探索雷達」</b>：按住原地即亮起「自動判斷」，手指明確滑入左右氣泡框可切換 <b>技術探索</b> 或 <b>寓言故事</b>。</li>
+          <li><b>獨立對話面板</b>：點上面切換「概念學習／技術比較／日常對話」，每個對話獨立記住自己釘選嘅技能。</li>
+          <li><b>Add Skill ＋ 拖拉隱藏</b>：點 <b>Add Skill</b> 加入範例技能，再將技能格向右拖到右下角「隱藏」放手即可收回，並支援一鍵復原。</li>
+        </ul>
+        <small>探索雷達只會喺原地「純水平向右」拖過 Add Skill 邊界先變身隱藏；向上斜滑去「寓言故事」絕唔會誤觸隱藏。</small>`,
+      messages: []
+    },
+    tech: {
+      name: "技術比較",
+      pinned: ["technique-research", "example-review"],
+      selected: null,
+      draft: "",
+      intro: "呢個係「<b>技術比較</b>」模擬對話：示範同時釘選 <b>探索雷達</b> 同另一個技能。喺度新增或隱藏任何技能，都唔會影響其他對話。",
+      messages: []
+    },
+    general: {
+      name: "日常對話",
+      pinned: ["technique-research"],
+      selected: null,
+      draft: "",
+      intro: "呢個係「<b>日常對話</b>」模擬對話：唔揀技能直接發送訊息時，探索雷達唔會自動啟動，確保零干擾。",
+      messages: []
+    }
+  });
+
+  let chats = INITIAL_CHATS();
+  let chatId = "study";
+  let page = "grid"; // "" | "grid" | "library" | "place"
+  let inspectingId = null;
+  let lastHidden = null; // { chatId, skillId }
+  let gesture = null;
+  let ghostEl = null;
+  let pullStart = null;
+  let pullDragged = false;
+
+  const $ = id => document.getElementById(id);
+  const thread = $("thread");
+  const statusEl = $("status");
+  const statusText = $("statusText");
+  const undoBtn = $("undoBtn");
+  const chipsEl = $("chips");
+  const msg = $("msg");
+  const pull = $("skillPull");
+  const menu = $("skillMenu");
+  const grid = $("skillGrid");
+  const fan = $("skillFan");
+  const fanBtns = [...fan.querySelectorAll("button")];
+  const [fanLeft, fanAuto, fanRight] = fanBtns;
+  const libraryView = $("libraryView");
+  const libraryList = $("libraryList");
+  const libChatTag = $("libChatTag");
+  const placeView = $("placeView");
+  const placeTitle = $("placeTitle");
+  const placeChatTag = $("placeChatTag");
+  const placeInfo = $("placeInfo");
+  const optPanel = $("optPanel");
+  const optLocal = $("optLocal");
+  const sendBtn = $("sendb");
+  const footNote = $("footNote");
+  const tabBtns = [...document.querySelectorAll(".chatTabs button")];
+
+  const curChat = () => chats[chatId];
+
+  function setStatus(text, tone = "", showUndo = false) {
+    statusText.textContent = text || "";
+    statusEl.hidden = !text;
+    statusEl.classList.toggle("live", tone === "live");
+    statusEl.classList.toggle("warn", tone === "warn");
+    undoBtn.hidden = !showUndo || !lastHidden || lastHidden.chatId !== chatId;
+  }
+
+  function pinnedSkills() {
+    return curChat().pinned.map(byId).filter(Boolean);
+  }
+
+  function renderThread() {
+    const c = curChat();
+    let html = `<div class="stamp">${c.name} · 獨立 Skills 面板預覽</div>`;
+    html += `<div class="it them"><div class="bub">${c.intro}</div></div>`;
+    for (const m of c.messages) {
+      html += `<div class="it ${m.who}"><div class="bub">${m.html}</div></div>`;
+    }
+    thread.innerHTML = html;
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function syncComposer() {
+    const c = curChat();
+    if (c.selected) {
+      chipsEl.hidden = false;
+      chipsEl.innerHTML = `<button type="button" class="skillChip" id="activeChip" aria-label="取消已選技能：${c.selected.label}">${ICONS[c.selected.icon]}<span>${c.selected.label}</span><span class="x">${ICONS.x}</span></button>`;
+      $("activeChip").onclick = () => {
+        c.selected = null;
+        syncComposer();
+        renderGrid();
+        setStatus("已取消選擇技能");
+      };
+    } else {
+      chipsEl.hidden = true;
+      chipsEl.innerHTML = "";
+    }
+    pull.classList.toggle("chosen", !!c.selected);
+    sendBtn.disabled = !c.selected && !msg.value.trim();
+
+    const pinned = pinnedSkills().map(s => s.name);
+    const localCount = CATALOG.length - pinned.length;
+    const pinnedPart = pinned.length ? `「${c.name}」面板：${pinned.join("、")}` : `「${c.name}」暫無釘選技能`;
+    footNote.textContent = `${pinnedPart} · ${localCount} 個留喺電腦`;
+  }
+
+  function positionFan() {
+    const radar = $("radarTile");
+    if (!radar) return;
+    const menuRect = menu.getBoundingClientRect();
+    const radarRect = radar.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const fanW = Math.min(286, vw - 24);
+    fan.style.width = fanW + "px";
+    const center = radarRect.left + radarRect.width / 2;
+    const left = Math.max(12, Math.min(vw - 12 - fanW, center - fanW / 2));
+    fan.style.left = (left - menuRect.left) + "px";
+    fan.style.right = "auto";
+  }
+
+  function clearGhost() {
+    if (ghostEl) {
+      ghostEl.remove();
+      ghostEl = null;
+    }
+  }
+
+  function createGhost(skill, x, y) {
+    clearGhost();
+    const el = document.createElement("div");
+    el.className = "dragGhost";
+    el.innerHTML = `${ICONS[skill.icon]}<span>${skill.name}</span>`;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    document.body.appendChild(el);
+    ghostEl = el;
+  }
+
+  function resetFanVisuals() {
+    fan.hidden = true;
+    const radar = $("radarTile");
+    if (radar) {
+      radar.classList.remove("holding");
+      radar.setAttribute("aria-expanded", "false");
+    }
+    for (const b of fanBtns) b.classList.remove("hot", "recede");
+  }
+
+  function clearHoldTimer(g) {
+    if (g?.holdTimer) {
+      clearTimeout(g.holdTimer);
+      g.holdTimer = null;
+    }
+  }
+
+  function enterDragMode(g, x, y) {
+    if (g.dragging) return;
+    clearHoldTimer(g);
+    g.dragging = true;
+    g.mode = "drag";
+    resetFanVisuals();
+
+    g.tile.classList.add("dragging-src");
+    createGhost(g.skill, x, y);
+
+    const add = $("addSkillTile");
+    if (add) {
+      add.classList.remove("addTile");
+      add.classList.add("hideMorph");
+      add.innerHTML = `${ICONS.hide}<span>隱藏</span>`;
+    }
+    setStatus(`拖入右下「隱藏」格放手，從「${curChat().name}」收回`, "warn");
+  }
+
+  function exitDragMode() {
+    clearGhost();
+    for (const b of grid.querySelectorAll(".dragging-src")) b.classList.remove("dragging-src");
+    const add = $("addSkillTile");
+    if (add && add.classList.contains("hideMorph")) {
+      add.classList.remove("hideMorph", "armed");
+      add.classList.add("addTile");
+      add.innerHTML = `${ICONS.add}<span>Add Skill</span>`;
+    }
+  }
+
+  /* Tighter drop zone: NO left-edge bleed toward neighbor tiles (4px inset on left) */
+  function checkOverHide(e) {
+    const target = $("addSkillTile");
+    if (!target) return false;
+    const r = target.getBoundingClientRect();
+    const hit =
+      e.clientX >= r.left + 4 &&
+      e.clientX <= r.right + 12 &&
+      e.clientY >= r.top - 4 &&
+      e.clientY <= r.bottom + 10;
+    target.classList.toggle("armed", hit);
+    const label = target.querySelector("span");
+    if (label) label.textContent = hit ? "放手隱藏" : "隱藏";
+    if (ghostEl) ghostEl.classList.toggle("overHide", hit);
+    if (hit) setStatus(`放手從「${curChat().name}」隱藏「${gesture.skill.name}」`, "warn");
+    else setStatus(`移入「隱藏」格放手收回 · 其他位置放手取消`, "warn");
+    return hit;
+  }
+
+  function hideSkill(skill) {
+    const c = curChat();
+    c.pinned = c.pinned.filter(id => id !== skill.id);
+    lastHidden = { chatId, skillId: skill.id };
+    if (c.selected?.id === skill.id) c.selected = null;
+    renderGrid();
+    syncComposer();
+    show("grid");
+    setStatus(`已於「${c.name}」隱藏「${skill.name}」（仍留喺電腦）`, "warn", true);
+  }
+
+  function toggleRegularSkill(skill) {
+    const c = curChat();
+    if (c.selected?.id === skill.id) {
+      c.selected = null;
+      setStatus(`已取消 ${skill.name}`);
+    } else {
+      c.selected = { id: skill.id, label: skill.name, icon: skill.icon, prefix: skill.prefix };
+      setStatus(`已選 ${skill.name}（${skill.prefix}）`, "live");
+    }
+    show("");
+    syncComposer();
+    renderGrid();
+  }
+
+  function pickRadar(mode) {
+    const c = curChat();
+    const label = `探索雷達 · ${mode}`;
+    const prefix = `$technique-research 探索雷達（${mode}）`;
+    c.selected = { id: "technique-research", label, icon: "radar", prefix };
+    show("");
+    syncComposer();
+    renderGrid();
+    setStatus(`已選 ${label}`, "live");
+  }
+
+  /* Tighter trigger zones for phone ergonomics:
+     - Side modes require deliberate >=24px travel AND finger strictly INSIDE the pill (0px outward slop).
+     - Staying inside Radar tile or moving <22px keeps default 自動判斷 locked calmly.
+     - Drag-to-hide from Radar ONLY triggers on clear horizontal rightward drag into Add Skill (NEVER while sliding upward). */
+  function aimRadarFan(e, radar) {
+    const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 18) gesture.moved = true;
+    if (dy < -16) gesture.wentUp = true;
+
+    const add = $("addSkillTile");
+    const addRect = add ? add.getBoundingClientRect() : null;
+    if (!gesture.wentUp && dx >= 48 && Math.abs(dy) <= 22 && addRect && e.clientX >= addRect.left + 4) {
+      enterDragMode(gesture, e.clientX, e.clientY);
+      checkOverHide(e);
+      return null;
+    }
+
+    let hit = null;
+    if (dist >= 24) {
+      for (const b of [fanLeft, fanRight]) {
+        const r = b.getBoundingClientRect();
+        // Strict pill bounds (2px inward tolerance on inner edge so passing nearby doesn't misfire)
+        const insetL = b === fanRight ? 2 : 0;
+        const insetR = b === fanLeft ? 2 : 0;
+        if (e.clientX >= r.left + insetL && e.clientX <= r.right - insetR && e.clientY >= r.top && e.clientY <= r.bottom) {
+          hit = b;
+        }
+      }
+    }
+
+    if (!hit) {
+      const rr = radar.getBoundingClientRect();
+      const ar = fanAuto.getBoundingClientRect();
+      const onRadar = e.clientX >= rr.left - 4 && e.clientX <= rr.right + 4 && e.clientY >= rr.top - 4 && e.clientY <= rr.bottom + 4;
+      const onAuto = e.clientX >= ar.left - 4 && e.clientX <= ar.right + 4 && e.clientY >= ar.top - 4 && e.clientY <= ar.bottom + 4;
+      if (!gesture.moved || onRadar || onAuto) hit = fanAuto;
+    }
+
+    const isAuto = hit === fanAuto;
+    radar.classList.toggle("holding", isAuto);
+    fanAuto.classList.toggle("hot", isAuto);
+    fanAuto.classList.toggle("recede", !isAuto);
+    fanLeft.classList.toggle("hot", hit === fanLeft);
+    fanRight.classList.toggle("hot", hit === fanRight);
+    fanLeft.classList.toggle("recede", !isAuto && hit !== fanLeft);
+    fanRight.classList.toggle("recede", !isAuto && hit !== fanRight);
+
+    if (isAuto) setStatus("放手即選：自動判斷（滑入左右框可切換）", "live");
+    else if (hit) setStatus(`放手選擇 · ${hit.dataset.mode}`, "live");
+    else setStatus("放手取消");
+    return hit;
+  }
+
+  function bindTileInteractions(btn, skill) {
+    btn.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      btn.setPointerCapture(e.pointerId);
+      gesture = {
+        id: e.pointerId,
+        tile: btn,
+        skill,
+        x: e.clientX,
+        y: e.clientY,
+        curX: e.clientX,
+        curY: e.clientY,
+        moved: false,
+        wentUp: false,
+        dragging: false,
+        holdTimer: null,
+        mode: skill.isRadar ? "radar" : "regular"
+      };
+      if (skill.isRadar) {
+        fan.hidden = false;
+        btn.setAttribute("aria-expanded", "true");
+        positionFan();
+        aimRadarFan(e, btn);
+      }
+    };
+
+    btn.onpointermove = e => {
+      if (gesture?.id !== e.pointerId) return;
+      gesture.curX = e.clientX;
+      gesture.curY = e.clientY;
+      if (gesture.mode === "drag") {
+        if (ghostEl) {
+          ghostEl.style.left = e.clientX + "px";
+          ghostEl.style.top = e.clientY + "px";
+        }
+        checkOverHide(e);
+        return;
+      }
+      if (gesture.mode === "radar") {
+        aimRadarFan(e, btn);
+        return;
+      }
+      // Deliberate drag (> 26px) lifts regular tile into drag-to-hide; taps/small thumb rolls never misfire
+      if (Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) > 26) {
+        enterDragMode(gesture, e.clientX, e.clientY);
+        checkOverHide(e);
+      }
+    };
+
+    btn.onpointerup = e => {
+      if (gesture?.id !== e.pointerId) return;
+      const g = gesture;
+      clearHoldTimer(g);
+      if (g.mode === "drag") {
+        const shouldHide = checkOverHide(e);
+        gesture = null;
+        exitDragMode();
+        if (shouldHide) hideSkill(g.skill);
+        else setStatus("已取消移動");
+        return;
+      }
+      if (g.mode === "radar") {
+        const hit = aimRadarFan(e, btn);
+        gesture = null;
+        resetFanVisuals();
+        if (!hit) {
+          setStatus("已取消選擇");
+          return;
+        }
+        pickRadar(hit.dataset.mode);
+        return;
+      }
+      gesture = null;
+      toggleRegularSkill(g.skill);
+    };
+
+    btn.onpointercancel = btn.onlostpointercapture = e => {
+      if (gesture?.id !== e.pointerId) return;
+      clearHoldTimer(gesture);
+      const wasDrag = gesture.mode === "drag";
+      gesture = null;
+      if (wasDrag) exitDragMode();
+      resetFanVisuals();
+    };
+
+    btn.oncontextmenu = e => e.preventDefault();
+
+    btn.onclick = e => {
+      if (!e.detail && !e.pointerType) {
+        if (skill.isRadar) pickRadar("自動判斷");
+        else toggleRegularSkill(skill);
+      }
+    };
+    if (skill.isRadar) {
+      btn.onkeydown = e => {
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          e.stopPropagation();
+          fan.hidden = false;
+          btn.setAttribute("aria-expanded", "true");
+          positionFan();
+          fanAuto.classList.add("hot");
+          fanAuto.focus();
+        }
+      };
+    }
+  }
+
+  function renderGrid() {
+    const c = curChat();
+    const pinned = pinnedSkills();
+    const count = pinned.length + 1;
+    grid.classList.toggle("compact4", count >= 4);
+    grid.style.setProperty("--cols", String(Math.min(4, Math.max(1, count))));
+
+    const frag = document.createDocumentFragment();
+    for (const s of pinned) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pinTile";
+      btn.dataset.skill = s.id;
+      if (s.isRadar) {
+        btn.id = "radarTile";
+        btn.setAttribute("aria-controls", "skillFan");
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-label", "探索雷達，輕觸或按住放手預設自動判斷，明確滑入左右框切換模式");
+      } else {
+        btn.setAttribute("aria-label", `${s.name}，輕觸選用，按住或刻意向右拖可隱藏`);
+      }
+      btn.setAttribute("aria-pressed", String(c.selected?.id === s.id));
+      btn.innerHTML = `${ICONS[s.icon]}<span>${s.name}</span>`;
+      bindTileInteractions(btn, s);
+      frag.appendChild(btn);
+    }
+
+    const add = document.createElement("button");
+    add.type = "button";
+    add.id = "addSkillTile";
+    add.className = "addTile";
+    add.innerHTML = `${ICONS.add}<span>Add Skill</span>`;
+    add.onclick = () => show("library");
+    frag.appendChild(add);
+
+    grid.replaceChildren(frag);
+  }
+
+  function renderLibrary() {
+    const c = curChat();
+    libChatTag.textContent = c.name;
+    const pinnedSet = new Set(c.pinned);
+    const localItems = CATALOG.filter(s => !pinnedSet.has(s.id));
+    const pinnedItems = CATALOG.filter(s => pinnedSet.has(s.id));
+    const renderSection = (title, items) => {
+      if (!items.length) return "";
+      let html = `<div class="secLabel">${title}</div>`;
+      for (const s of items) {
+        const isPinned = pinnedSet.has(s.id);
+        const pill = isPinned
+          ? '<span class="statePill pinned">此對話面板</span>'
+          : '<span class="statePill">電腦</span>';
+        html += `<button type="button" class="listRow" data-inspect="${s.id}">
+          <span class="rowIcon${isPinned ? "" : " mute"}">${ICONS[s.icon]}</span>
+          <span class="rowText"><b>${s.name}</b><small>${s.shortDesc}</small></span>
+          ${pill}${ICONS.chev}
+        </button>`;
+      }
+      return html;
+    };
+    libraryList.innerHTML =
+      renderSection("未放喺此對話（留喺電腦）", localItems) +
+      renderSection(`已放喺「${c.name}」面板`, pinnedItems);
+
+    for (const row of libraryList.querySelectorAll("[data-inspect]")) {
+      row.onclick = () => {
+        inspectingId = row.dataset.inspect;
+        renderPlace();
+        show("place");
+      };
+    }
+  }
+
+  function renderPlace() {
+    const s = byId(inspectingId);
+    if (!s) return;
+    const isPinned = curChat().pinned.includes(s.id);
+    placeTitle.textContent = s.name;
+    placeChatTag.textContent = curChat().name;
+    placeInfo.innerHTML = `<code>${s.prefix}</code><p>${s.detail}</p>`;
+    optPanel.setAttribute("aria-checked", String(isPinned));
+    optLocal.setAttribute("aria-checked", String(!isPinned));
+  }
+
+  function setPlacement(pin) {
+    const c = curChat();
+    const s = byId(inspectingId);
+    if (!s) return;
+    if (pin) {
+      if (!c.pinned.includes(s.id)) c.pinned.push(s.id);
+      renderGrid();
+      syncComposer();
+      show("grid");
+      setStatus(`已於「${c.name}」加入「${s.name}」`, "live");
+    } else {
+      hideSkill(s);
+    }
+  }
+
+  function show(nextPage) {
+    page = nextPage;
+    if (gesture) {
+      clearHoldTimer(gesture);
+      if (gesture.mode === "drag") exitDragMode();
+      gesture = null;
+    }
+    resetFanVisuals();
+    menu.hidden = !page;
+    pull.setAttribute("aria-expanded", String(!!page));
+    grid.hidden = page !== "grid";
+    libraryView.hidden = page !== "library";
+    placeView.hidden = page !== "place";
+    if (page === "library") renderLibrary();
+    if (page === "place") renderPlace();
+  }
+
+  function switchChat(nextId) {
+    curChat().draft = msg.value;
+    chatId = nextId;
+    for (const b of tabBtns) b.setAttribute("aria-selected", String(b.dataset.chat === chatId));
+    msg.value = curChat().draft;
+    msg.style.height = "auto";
+    if (msg.value) msg.style.height = Math.min(120, msg.scrollHeight) + "px";
+    renderThread();
+    renderGrid();
+    syncComposer();
+    show("grid");
+    setStatus(`已切換到「${curChat().name}」（獨立 Skills 面板）`, "live");
+  }
+
+  for (const b of tabBtns) b.onclick = () => switchChat(b.dataset.chat);
+
+  for (let i = 0; i < fanBtns.length; i++) {
+    const b = fanBtns[i];
+    b.onclick = () => pickRadar(b.dataset.mode);
+    b.onkeydown = e => {
+      if (e.key === "ArrowLeft") { e.preventDefault(); fanBtns[(i + 2) % 3].focus(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); fanBtns[(i + 1) % 3].focus(); }
+      else if (e.key === "ArrowDown" || e.key === "Escape") { e.preventDefault(); resetFanVisuals(); $("radarTile")?.focus(); }
+    };
+  }
+
+  pull.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    pullStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    pullDragged = false;
+    pull.setPointerCapture(e.pointerId);
+  };
+  pull.onpointermove = e => {
+    if (pullStart?.id !== e.pointerId || pullDragged) return;
+    if (Math.max(pullStart.x - e.clientX, pullStart.y - e.clientY) >= 14) {
+      pullDragged = true;
+      show("grid");
+    }
+  };
+  pull.onpointerup = pull.onpointercancel = () => { pullStart = null; };
+  pull.onclick = e => {
+    if (pullDragged && e.detail) { pullDragged = false; return; }
+    pullDragged = false;
+    show(page ? "" : "grid");
+  };
+
+  $("libBack").onclick = () => show("grid");
+  $("placeBack").onclick = () => show("library");
+  optPanel.onclick = () => setPlacement(true);
+  optLocal.onclick = () => setPlacement(false);
+
+  undoBtn.onclick = () => {
+    if (!lastHidden || lastHidden.chatId !== chatId) return;
+    const c = curChat(), s = byId(lastHidden.skillId);
+    if (!s) return;
+    if (!c.pinned.includes(s.id)) c.pinned.push(s.id);
+    lastHidden = null;
+    renderGrid();
+    syncComposer();
+    show("grid");
+    setStatus(`已於「${c.name}」復原「${s.name}」`, "live");
+  };
+
+  $("att").onclick = () => setStatus("附加檔案喺呢個預覽停用");
+  $("mic").onclick = () => setStatus("語音輸入喺呢個預覽停用");
+
+  msg.addEventListener("input", () => {
+    curChat().draft = msg.value;
+    msg.style.height = "auto";
+    msg.style.height = Math.min(120, msg.scrollHeight) + "px";
+    syncComposer();
+  });
+  msg.addEventListener("focus", () => { if (page) show(""); });
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  function simulateSend() {
+    const c = curChat();
+    const text = msg.value.trim();
+    if (!c.selected && !text) return;
+    const active = c.selected;
+    c.messages.push({
+      who: "me",
+      html: `${active ? `<div class="meta">${esc(active.prefix)}</div>` : ""}<div>${text ? esc(text).replace(/\n/g, "<br>") : "<small>（未輸入補充文字）</small>"}</div>`
+    });
+    const reply = active?.id === "technique-research"
+      ? `（模擬回覆）收到明確叫用 <b>${esc(active.label)}</b>，會以 <code>${esc(active.prefix)}</code> 作為訊息前綴送交 Agent。`
+      : active
+      ? `（模擬回覆）於「${esc(c.name)}」收到明確叫用 <b>${esc(active.label)}</b>。`
+      : "（模擬回覆）普通訊息，唔會自動觸發探索雷達或任何技能。";
+    c.messages.push({
+      who: "them",
+      html: `${reply}<small>僅為本機預覽模擬，未發送真實訊息。</small>`
+    });
+
+    msg.value = "";
+    c.draft = "";
+    msg.style.height = "auto";
+    c.selected = null;
+    renderThread();
+    syncComposer();
+    renderGrid();
+    setStatus("模擬發送完成（僅留喺預覽）");
+  }
+  sendBtn.onclick = simulateSend;
+  msg.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); simulateSend(); }
+  });
+
+  document.addEventListener("pointerdown", e => {
+    if (page && !menu.contains(e.target) && !pull.contains(e.target) && !statusEl.contains(e.target) && !e.target.closest(".topbar")) {
+      show("");
+    }
+  }, true);
+
+  document.addEventListener("keydown", e => {
+    if (!page || e.key !== "Escape") return;
+    e.preventDefault();
+    if (!fan.hidden) { resetFanVisuals(); $("radarTile")?.focus(); }
+    else if (page === "place") show("library");
+    else if (page === "library") show("grid");
+    else { show(""); pull.focus(); }
+  });
+
+  window.addEventListener("resize", () => { if (!fan.hidden) positionFan(); });
+
+  $("resetBtn").onclick = () => {
+    chats = INITIAL_CHATS();
+    chatId = "study";
+    lastHidden = null;
+    inspectingId = null;
+    for (const b of tabBtns) b.setAttribute("aria-selected", String(b.dataset.chat === chatId));
+    msg.value = "";
+    msg.style.height = "auto";
+    renderThread();
+    renderGrid();
+    syncComposer();
+    show("grid");
+    setStatus("已重設三個模擬對話狀態");
+  };
+
+  renderThread();
+  renderGrid();
+  syncComposer();
+  show("grid");
+})();
+</script>
+</body>
+</html>

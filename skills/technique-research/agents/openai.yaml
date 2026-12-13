@@ -1,0 +1,5 @@
+interface:
+  display_name: "Technique Research · 探索雷達"
+  short_description: "Learn terms, concept parables and techniques with sourced examples"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,40 @@
+<!-- 1. Place inside #v-detail right above #body -->
+<div id="skillToastWrap"><div id="skillToast" role="status" aria-live="polite" hidden><span id="skillToastText"></span><button type="button" id="skillUndo" hidden>復原</button></div></div>
+
+<!-- 2. Place inside .dock > .card (wrapping #msg in .messageBox with #skillPull) -->
+<div id="skillMenu" role="group" aria-label="Skills" hidden>
+  <div class="skillGrid" id="skillGrid"></div>
+  <div id="skillFan" role="group" aria-label="探索雷達模式" hidden>
+    <button type="button" class="sideLeft" data-mode="技術探索">技術探索</button>
+    <button type="button" class="autoDefault" data-mode="自動判斷"><span class="autoDot" aria-hidden="true"></span>自動判斷</button>
+    <button type="button" class="sideRight" data-mode="寓言故事">寓言故事</button>
+  </div>
+  <div class="skSheet" id="skillLib" hidden>
+    <button type="button" class="skHead" id="skillLibBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Add Skill</button>
+    <div id="skillLibList"></div>
+  </div>
+  <div class="skSheet" id="skillPlace" hidden>
+    <button type="button" class="skHead" id="skillPlaceBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="skillPlaceTitle"></span></button>
+    <div class="skInfo" id="skillPlaceInfo"></div>
+    <div role="radiogroup" aria-label="此對話擺放位置">
+      <button type="button" class="skChoice" id="skillOptPanel" role="radio" aria-checked="false">
+        <span class="skIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span>
+        <span class="skText"><b>顯示喺呢個對話面板</b><small>只影響呢個對話，輕觸明確叫用</small></span>
+        <svg class="skChk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
+      <button type="button" class="skChoice" id="skillOptLocal" role="radio" aria-checked="false">
+        <span class="skIcon mute"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg></span>
+        <span class="skText"><b>呢個對話隱藏（留喺電腦）</b><small>唔佔呢個對話面板，其他對話不受影響</small></span>
+        <svg class="skChk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+<div id="skillChipBar" hidden></div>
+<div id="chips"></div>
+<div class="messageBox">
+  <textarea id="msg" rows="1" placeholder="Message or command"></textarea>
+  <button type="button" id="skillPull" aria-label="Skills" aria-expanded="false" aria-controls="skillMenu" title="Skills">
+    <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M14 6.5h7M17.5 3v7"/></svg></span>
+  </button>
+</div>

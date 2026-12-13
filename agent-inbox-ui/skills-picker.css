@@ -1,0 +1,116 @@
+/* 1. Parable character color tags ([角色名](#c1) .. [角色名](#c4))
+ * Add --c1..--c4 inside :root (light) and @media (prefers-color-scheme: dark) :root
+ */
+:root {
+  --c1: #8a4f5d;
+  --c2: #3f6282;
+  --c3: #4c6e58;
+  --c4: #8c6239;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c1: #d8a3ae;
+    --c2: #9bc0e0;
+    --c3: #9dc7ac;
+    --c4: #d6b28a;
+  }
+}
+.cname { font-weight: 600; }
+.cname.c1 { color: var(--c1); }
+.cname.c2 { color: var(--c2); }
+.cname.c3 { color: var(--c3); }
+.cname.c4 { color: var(--c4); }
+
+/* 2. Skills Picker & Exploration Radar Fan UI */
+#skillChipBar { display: flex; align-items: center; gap: 6px; padding: 4px 4px 2px; flex-wrap: wrap; }
+#skillChipBar[hidden] { display: none; }
+#skillChipBar .skChip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px 4px 10px; border-radius: 16px; background: color-mix(in srgb, var(--blue) 12%, transparent); color: var(--blue); font-size: 13.5px; font-weight: 600; }
+#skillChipBar .skChip svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; pointer-events: none; flex: none; }
+#skillChipBar .skChip .skx { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--blue) 16%, transparent); }
+#skillChipBar .skChip .skx svg { width: 12px; height: 12px; stroke-width: 2.2; }
+#skillPull { touch-action: none; position: absolute; right: 0; top: -1px; width: 40px; height: 40px; display: grid; place-items: center; }
+#skillPull span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--ink); transition: background-color .15s, color .15s, transform .12s; }
+#skillPull svg { width: 17px; height: 17px; }
+#skillPull[aria-expanded=true] span, #skillPull.chosen span { color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, transparent); }
+#skillPull:active span { transform: scale(.93); }
+#skillToastWrap { position: absolute; z-index: 25; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 64px); display: flex; justify-content: center; pointer-events: none; }
+#skillToast { pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; padding: 6px 13px; border-radius: 99px; font-size: 12.5px; font-weight: 500; color: var(--ink); background: color-mix(in srgb, var(--card) 92%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7); border: .5px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.16); text-align: center; }
+#skillToast[hidden] { display: none; }
+#skillToast.live { color: var(--blue); border-color: color-mix(in srgb, var(--blue) 38%, var(--line)); }
+#skillToast.warn { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 46%, var(--line)); }
+#skillUndo { font-size: 12.5px; font-weight: 700; color: var(--blue); padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--blue) 14%, transparent); }
+#skillUndo[hidden] { display: none; }
+#skillMenu { position: absolute; z-index: 20; right: 0; bottom: calc(100% + 10px); max-width: calc(100vw - 24px); transform-origin: bottom right; }
+#skillMenu[hidden], #skillMenu [hidden] { display: none !important; }
+#skillMenu, #skillMenu button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#skillMenu svg, #skillPull svg, .skillGhost svg { stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; pointer-events: none; flex: none; }
+.skillGrid, #skillFan button, #skillMenu .skSheet { background: color-mix(in srgb, var(--card) 92%, transparent); -webkit-backdrop-filter: blur(28px) saturate(1.9); backdrop-filter: blur(28px) saturate(1.9); border: .5px solid color-mix(in srgb, var(--ink) 10%, rgba(255,255,255,.5)); box-shadow: 0 12px 32px rgba(0,0,0,.13), 0 2px 8px rgba(0,0,0,.06); }
+@media (prefers-color-scheme: dark) { .skillGrid, #skillFan button, #skillMenu .skSheet { border-color: rgba(255,255,255,.16); box-shadow: 0 16px 38px rgba(0,0,0,.56), 0 2px 8px rgba(0,0,0,.28); } }
+.skillGrid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(74px, 84px)); gap: 3px; border-radius: 22px; padding: 6px; }
+.skillGrid.compact4 { width: min(calc(100vw - 24px), 344px); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.skillGrid button { border-radius: 16px; min-height: 70px; padding: 8px 4px; display: grid; justify-items: center; align-content: center; gap: 6px; font-size: 12.5px; font-weight: 500; line-height: 1.15; white-space: nowrap; transition: background-color .14s, color .14s, transform .14s, opacity .14s, border-color .14s; }
+.skillGrid svg { width: 23px; height: 23px; color: var(--blue); }
+.skillGrid button.pinTile { touch-action: none; }
+.skillGrid button.addTile, .skillGrid button.addTile svg { color: var(--mute); }
+.skillGrid button:is(:active, :focus-visible, [aria-pressed=true]) { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
+.skillGrid button.addTile:is(:active, :focus-visible) { background: var(--fill); color: var(--ink); }
+.skillGrid button.holding { background: color-mix(in srgb, var(--blue) 16%, transparent); color: var(--blue); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--blue) 45%, transparent); transform: scale(.97); }
+.skillGrid button.dragging-src { opacity: .24; transform: scale(.94); border: 1.5px dashed var(--line); }
+.skillGrid button.hideMorph { color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, transparent); border: 1.5px dashed color-mix(in srgb, var(--orange) 54%, transparent); }
+.skillGrid button.hideMorph svg { color: var(--orange); }
+.skillGrid button.hideMorph.armed { background: var(--orange); color: #fff; border-color: var(--orange); border-style: solid; transform: scale(1.05); box-shadow: 0 6px 18px color-mix(in srgb, var(--orange) 42%, transparent); }
+.skillGrid button.hideMorph.armed svg { color: #fff; }
+.skillGhost { position: fixed; z-index: 60; pointer-events: none; width: 78px; height: 70px; border-radius: 18px; display: grid; justify-items: center; align-content: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); border: 1px solid color-mix(in srgb, var(--blue) 45%, var(--line)); box-shadow: 0 14px 32px rgba(0,0,0,.24); transform: translate(-50%, -115%) scale(1.04); transition: transform .12s var(--ease), opacity .12s, border-color .12s; }
+.skillGhost svg { width: 23px; height: 23px; color: var(--blue); }
+.skillGhost.overHide { transform: translate(-50%, -118%) scale(.84); opacity: .92; border-color: var(--orange); }
+.skillGhost.overHide svg { color: var(--orange); }
+#skillFan { position: absolute; bottom: calc(100% + 10px); height: 108px; pointer-events: none; }
+#skillFan button { pointer-events: auto; position: absolute; display: flex; align-items: center; justify-content: center; white-space: nowrap; transition: background-color .14s, color .14s, transform .14s, opacity .14s, border-color .14s, box-shadow .14s; }
+#skillFan button.sideLeft, #skillFan button.sideRight { bottom: 16px; width: 84px; min-height: 40px; padding: 0 8px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+#skillFan button.sideLeft { left: 0; --dx: 34px; }
+#skillFan button.sideRight { right: 0; --dx: -34px; }
+#skillFan button.autoDefault { left: 50%; bottom: 68px; min-height: 30px; padding: 0 11px; border-radius: 15px; font-size: 12px; font-weight: 600; gap: 5px; transform: translateX(-50%); --dx: 0px; }
+#skillFan button.autoDefault::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; transform: rotate(45deg); border-radius: 1.5px; background: var(--blue); opacity: 0; transition: opacity .14s; pointer-events: none; }
+#skillFan button.autoDefault.hot::after { opacity: 1; }
+#skillFan button .autoDot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .9; flex: none; }
+#skillFan button.hot, #skillFan button:active { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 6px 18px color-mix(in srgb, var(--blue) 36%, transparent); }
+#skillFan button.sideLeft.hot, #skillFan button.sideRight.hot { transform: scale(1.05); }
+#skillFan button.autoDefault.hot { transform: translateX(-50%) scale(1.03); }
+#skillFan button.recede { opacity: .56; }
+#skillFan button.autoDefault.recede { transform: translateX(-50%) scale(.93); }
+#skillFan button.sideLeft.recede, #skillFan button.sideRight.recede { transform: scale(.96); }
+#skillMenu .skSheet { width: min(calc(100vw - 24px), 300px); border-radius: 22px; overflow: hidden; }
+#skillMenu .skHead { width: 100%; min-height: 46px; padding: 8px 12px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; border-bottom: .5px solid var(--line); text-align: left; }
+#skillMenu .skHead svg { width: 18px; height: 18px; color: var(--blue); }
+#skillMenu .skHead:active { background: var(--fill); }
+#skillMenu .skSec { font-size: 11.5px; font-weight: 600; color: var(--mute); padding: 10px 14px 4px; }
+#skillMenu .skRow, #skillMenu .skChoice { position: relative; width: 100%; min-height: 52px; padding: 9px 12px 9px 14px; display: flex; align-items: center; gap: 11px; text-align: left; }
+#skillMenu .skChoice { min-height: 56px; padding: 10px 14px; }
+#skillMenu .skRow + .skRow::before, #skillMenu .skChoice + .skChoice::before { content: ""; position: absolute; left: 50px; right: 0; top: 0; height: .5px; background: var(--line); }
+#skillMenu .skRow:active, #skillMenu .skChoice:active { background: var(--fill); }
+#skillMenu .skIcon { width: 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, var(--blue) 12%, transparent); color: var(--blue); display: grid; place-items: center; flex: none; }
+#skillMenu .skIcon.mute { background: var(--fill); color: var(--mute); }
+#skillMenu .skIcon svg { width: 17px; height: 17px; }
+#skillMenu .skText { flex: 1; min-width: 0; }
+#skillMenu .skText b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+#skillMenu .skText small { display: block; font-size: 12px; color: var(--mute); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#skillMenu .skChoice .skText small { white-space: normal; }
+#skillMenu .skPill { font-size: 12px; font-weight: 500; color: var(--mute); background: var(--fill); padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+#skillMenu .skPill.pinned { color: var(--blue); background: color-mix(in srgb, var(--blue) 13%, transparent); }
+#skillMenu .skChev { width: 15px; height: 15px; color: var(--mute); opacity: .7; }
+#skillMenu .skInfo { padding: 10px 14px; border-bottom: .5px solid var(--line); display: grid; gap: 4px; }
+#skillMenu .skInfo code { font: 600 12px ui-monospace, "SF Mono", Menlo, monospace; color: var(--blue); }
+#skillMenu .skInfo p { font-size: 12.5px; color: var(--mute); line-height: 1.38; }
+#skillMenu .skChk { width: 20px; height: 20px; color: var(--blue); opacity: 0; transition: opacity .14s; }
+#skillMenu .skChoice[aria-checked=true] .skChk { opacity: 1; }
+#skillMenu .skChoice[aria-checked=true] .skText b { color: var(--blue); }
+@media (prefers-reduced-motion: no-preference) {
+  #skillMenu { animation: menuPop .18s var(--ease) both; }
+  #skillFan button { animation: fanOut .16s var(--ease) both; }
+  @keyframes fanOut { from { opacity: 0; translate: var(--dx, 0) 24px; } }
+}
+@media (max-width: 340px) {
+  .skillGrid button { font-size: 11.8px; min-height: 66px; }
+  #skillFan button.sideLeft, #skillFan button.sideRight { width: 80px; font-size: 12.5px; }
+  #skillFan button.autoDefault { font-size: 11.5px; padding: 0 9px; }
+}
