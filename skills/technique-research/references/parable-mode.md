@@ -24,10 +24,16 @@ Keep these studies distinct from Askell's prompt itself:
 - **Part 2 — `概念解析`:** Switch cleanly to **clear, crisp adult Written Traditional Chinese** with exact English terms and verified originator/year, formatted as **three separate points** (`概念名稱`、`學科歸屬`、`核心定義`) followed by `故事元素逐一對應`. Keep bolding restrained: never bold whole sentences or long clauses (including full story phrases in the mapping list)—bold only short section labels and key terms.
 - **Part 3 — `檢驗問題`:** 2 concise, concrete, answerable questions in clear adult Written Traditional Chinese (`1. 理解檢驗` + `2. 遷移檢驗`); keep answering optional with no closing chatter. Total response target: **~1,100–1,500 characters** (mobile-readable, cost-disciplined, no truncation).
 
-### Complexity budget (keep plots simple and setup brief)
+### 核心定義 · 沿用技術探索 02
+
+同一概念已有技術探索時，先找對話中那一版的 02。可直接沿用清楚的原句、數字和分支，核對前提並補足關鍵推導。讓讀者單看這一節也看得懂。若前文和故事情境不同，用一句話接回原例，清楚標示假設。故事對應留給下一節。
+
+首次解說可參照 [技術探索示例](gittins-example.md) 的教法。從讀者會問的具體問題開始，讓讀者看見一次選擇或變化如何導致結果，再說明術語的精確含義和適用條件。數值概念要交代單位、數字怎樣得出。定性概念可用一個前後對照，無須硬加算式。篇幅緊時先刪重複對應和背景。
+
+## Complexity budget (keep plots simple and setup brief)
 - **1–2 sentences of background max:** Do not explain a character's habits or world rules for a whole paragraph before the turning event begins.
 - **1 concrete everyday modern scene** (e.g. apartment lobby, school gate, food court, corner bakery, clinic counter, parcel locker, elevator maintenance).
-- **2–3 characters maximum**, **1 simple starting rule or habit**, **2–3 clean beats** leading to the final turn. Always include one character named `短髮姐姐`. Mark each character name consistently with low-saturation color tags (`[短髮姐姐](#c1)`, `[角色二](#c2)`, `[角色三](#c3)`, optional `[角色四](#c4)` — rendered in Agent Inbox with soft editorial colors and degrading to plain text elsewhere) instead of emojis, keeping the same tags in `故事元素逐一對應`. Never stack 4 separate case studies, medical charts or heavy arithmetic into the story.
+- **At most 3 characters (strictly 2–3 max)**, **1 simple starting rule or habit**, **2–3 clean beats** leading to the final turn. **`短髮姐姐` is ALWAYS the protagonist** (and depicted consistently with short hair as the main character in the 4-panel SVG comic). Always mark every character name consistently with low-saturation color tags (`[短髮姐姐](#c1)`, `[角色二](#c2)`, `[角色三](#c3)` — rendered in Agent Inbox with soft editorial colors and degrading to plain text elsewhere; never plain uncolored names and never emojis), keeping the exact same tags in `故事元素逐一對應`. Never exceed 3 characters, and never stack 4 separate case studies, medical charts or heavy arithmetic into the story.
 
 ### Anti-cliché blacklist (check before writing)
 - **Banned imagery:** 鐘、河流、鏡子、迷宮、織布機、地圖、燈塔、棋盤、回聲、影子、沙漏、風、蠟燭、種子、橋、星辰、蝴蝶、蛛網.
@@ -59,15 +65,15 @@ Keep these studies distinct from Askell's prompt itself:
 
 第一部分（先於整段文字最上方放四格漫畫，緊接直接輸出寓言正文，不加標題、不加導語）：
 - 先於整段文字最上方附上一張 2×2 原生向量 SVG 四格漫畫（無劇透、每格標題 ≤8 字繁體中文，並於支援環境本地轉 PNG 核對無遮擋），令圖片貼近故事。
-- 緊接用「五歲小孩聽得懂的書面繁體中文」寫一則簡短寓言（約 300–550 字），背景鋪墊最多 1–2 句即切入事件，單一現代日常場景、2–3 個角色（其中一位固定叫「短髮姐姐」）、情節簡單清楚。
-- 角色名不加 emoji，改用低飽和角色色標記（`[短髮姐姐](#c1)`、`[角色二](#c2)`、`[角色三](#c3)`），並於「故事元素逐一對應」保持一致。
+- 緊接用「五歲小孩聽得懂的書面繁體中文」寫一則簡短寓言（約 300–550 字），背景鋪墊最多 1–2 句即切入事件，單一現代日常場景、最多 3 個角色（2–3 位，主角永遠固定是「短髮姐姐」，四格漫畫中亦以短髮主角呈現）、情節簡單清楚。
+- 每個角色名不加 emoji，亦不可留白無標記，必須統一使用低飽和角色色標記（`[短髮姐姐](#c1)`、`[角色二](#c2)`、`[角色三](#c3)`），並於「故事元素逐一對應」保持完全一致。
 - 避開老套意象（鐘、河流、鏡子、迷宮、燈塔、地圖、回聲、風、星辰、隱士等），不用「從前有個地方」開頭。
 - 全程不出現概念名、學科術語，也不讓角色跳出來說教；直到最後一刻才讓人恍然大悟。
 
 第二部分（概念解析，轉回清晰精準的成人書面中文，概念資料必須拆成三個獨立項目；不要把整句或長段設為粗體，只粗體標示關鍵詞）：
 - 概念名稱：（英文正名、中文名稱、提出者與年份）
 - 學科歸屬：（所屬學科與流派）
-- 核心定義：（研究所深度核心機制，並用 1–2 句帶出關鍵前提或邊界）
+- 核心定義：沿用同題技術探索 02 的白話問題和示例，逐步展示原因、結果及適用條件。沒有前文時自擬一個例子，讓讀者看得出條件改變後結果如何改變。
 - 故事元素逐一對應：（3–5 點，角色名與引文必須與故事正文完全一致；不要將整段故事描述加粗）
 
 第三部分（檢驗問題，清晰成人書面中文）：
@@ -97,5 +103,5 @@ Before sending a Concept Parable Mode response, verify every item:
 2. **Brief setup & 5-year-old story vocabulary:** Background takes at most 1–2 short sentences before the event begins; a 5-year-old can understand every word and follow the plot in under 45 seconds without tracking heavy numbers or jargon.
 3. **Zero early leakage, top-placed comic & zero blacklist hits:** 4-panel comic sits at the very top above the entire text with zero spoilers; no title/intro before the story, no concept/discipline jargon, zero banned clichés or stock openers.
 4. **Causal isomorphism & earned final turn:** Every beat maps to the real mechanism; the final line creates the click through concrete action rather than a narrator's lecture.
-5. **Verbatim cross-section consistency & character color tags:** Include `短髮姐姐`, tag character names consistently with `[名](#c1)`–`[名](#c4)` (no emojis), and match every character name, object name and quoted phrase in `概念解析` word-for-word with Part 1 (no drift such as `陳伯伯` → `陳叔` or `奶奶` → `阿婆`).
-6. **Concise epistemic honesty, minimal bolding & concrete check questions:** Split `概念名稱`、`學科歸屬`、`核心定義` into three separate points; never bold full sentences or long phrases—bold only short labels and key terms; weave 1–2 sentences on the concept's key boundary/premise inside `核心定義`; finish with 2 concrete, answerable `檢驗問題` (`理解檢驗` + `遷移檢驗`); total length ~1,100–1,500 chars with no nagging closing line.
+5. **Verbatim cross-section consistency, ≤3 characters, `短髮姐姐` protagonist & character color tags:** Strictly **at most 3 characters**, with **`短髮姐姐` always as the protagonist** (matching her short-haired depiction in the comic). Tag every character name consistently with `[短髮姐姐](#c1)`, `[角色二](#c2)`, `[角色三](#c3)` (never uncolored, never emojis), and match every character name, object name and quoted phrase in `概念解析` word-for-word with Part 1 (no drift such as `陳伯伯` → `陳叔` or `奶奶` → `阿婆`).
+6. **Concise epistemic honesty, minimal bolding & concrete check questions:** Split `概念名稱`、`學科歸屬`、`核心定義` into three separate points; never bold full sentences or long phrases—bold only short labels and key terms; check that a reader of `核心定義` alone can explain the result and predict what changes when one premise changes; finish with 2 concrete, answerable `檢驗問題` (`理解檢驗` + `遷移檢驗`); total length ~1,100–1,500 chars with no nagging closing line.

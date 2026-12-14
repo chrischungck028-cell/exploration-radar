@@ -21,7 +21,9 @@ exploration-radar/
 │   └── technique-research/         # 探索雷達 Skill 本體（Codex / Claude Code / Antigravity / OpenCode 通用）
 │       ├── SKILL.md
 │       ├── agents/openai.yaml
-│       └── references/parable-mode.md
+│       └── references/
+│           ├── gittins-example.md
+│           └── parable-mode.md
 ├── agent-inbox-ui/                 # Agent Inbox 前端整合模組
 │   ├── skills-picker.css           # Skills 面板、扇形模式選單、寓言角色色標樣式
 │   ├── skills-picker.html          # 輸入框右上角按鈕、浮動面板、氣泡選單 HTML
